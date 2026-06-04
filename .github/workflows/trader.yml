@@ -1,0 +1,22 @@
+name: Signal Trader
+
+on:
+  schedule:
+    - cron: '0 */1 * * *'  # 每小时扫描一次
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run signal scan
+        env:
+          GATE_API_KEY: ${{ secrets.GATE_API_KEY }}
+          GATE_API_SECRET: ${{ secrets.GATE_API_SECRET }}
+          DRY_RUN: "true"
+        run: python bot.py
